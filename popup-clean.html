@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sales Intel AI</title>
+  <style>
+    body { width: 280px; padding: 15px; font-family: Arial; }
+    h2 { margin: 0 0 15px 0; }
+    input { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      background: #4285f4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: #3367d6; }
+    #result { background: #f0f0f0; padding: 10px; margin: 10px 0; font-size: 12px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <h2>🤖 Sales Intel AI</h2>
+  <input type="password" id="apikey" placeholder="Enter Claude API key">
+  <button id="save-btn">Save API Key</button>
+  <button id="test-btn">Test Connection</button>
+  <div id="result">Ready to configure...</div>
+  <script src="popup-clean.js"></script>
+</body>
+</html>

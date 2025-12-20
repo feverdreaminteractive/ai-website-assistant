@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sales Intel AI</title>
+  <style>
+    body { width: 280px; padding: 15px; font-family: Arial; }
+    h2 { margin: 0 0 15px 0; }
+    input { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      background: #4285f4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      position: relative;
+      z-index: 1000;
+    }
+    button:hover { background: #3367d6; }
+    button:active { transform: scale(0.98); }
+    #result { background: #f0f0f0; padding: 10px; margin: 10px 0; font-size: 12px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <h2>🤖 Sales Intel AI</h2>
+  <input type="password" id="apikey" placeholder="Enter Claude API key">
+  <button id="save-btn">Save API Key</button>
+  <button id="test-btn">Test Connection</button>
+  <div id="result">Ready to configure...</div>
+
+  <script>
+    function log(msg) {
+      document.getElementById('result').innerText = msg;
+    }
+
+    function saveKey() {
+      log('Save button clicked!');
+
+      const key = document.getElementById('apikey').value;
+      log('Key length: ' + key.length);
+
+      if (!key) {
+        log('Please enter an API key');
+        return;
+      }
+
+      log('Sending message to background...');
+
+      try {
+        chrome.runtime.sendMessage({
+          action: 'setApiKey',
+          apiKey: key
+        }, function(response) {
+          log('Got response from background');
+
+          if (chrome.runtime.lastError) {
+            log('Chrome error: ' + chrome.runtime.lastError.message);
+          } else if (response && response.success) {
+            log('✅ API key saved successfully!');
+          } else {
+            log('❌ Failed: ' + (response ? JSON.stringify(response) : 'No response'));
+          }
+        });
+      } catch (e) {
+        log('Exception: ' + e.message);
+      }
+    }
+
+    function testConnection() {
+      log('Testing connection...');
+      chrome.runtime.sendMessage({ action: 'getApiKey' }, function(response) {
+        if (chrome.runtime.lastError) {
+          log('Error: ' + chrome.runtime.lastError.message);
+        } else if (response && response.apiKey) {
+          log('✅ Connected! Key: ' + response.apiKey.substring(0, 15) + '...');
+        } else {
+          log('❌ No API key found');
+        }
+      });
+    }
+
+    // Add event listeners
+    document.getElementById('save-btn').addEventListener('click', saveKey);
+    document.getElementById('test-btn').addEventListener('click', testConnection);
+
+    // Test if background script is alive
+    function testBackground() {
+      log('Testing background script...');
+      try {
+        chrome.runtime.sendMessage({ action: 'ping' }, function(response) {
+          if (chrome.runtime.lastError) {
+            log('🔴 Background DEAD: ' + chrome.runtime.lastError.message);
+          } else {
+            log('🟢 Background alive!');
+          }
+        });
+      } catch (e) {
+        log('🔴 Exception: ' + e.message);
+      }
+    }
+
+    // Test everything on load
+    setTimeout(function() {
+      testBackground();
+      setTimeout(testConnection, 1000);
+    }, 500);
+  </script>
+</body>
+</html>

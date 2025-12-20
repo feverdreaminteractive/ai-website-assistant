@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Sales Intel AI",
+  "version": "1.0.0",
+  "description": "AI-powered prospect research and outbound content generation for SDRs and BDRs",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "identity",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["ai-providers.js", "content.js"],
+      "css": ["devtools.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup-clean.html",
+    "default_title": "Sales Intel AI"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["devtools.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

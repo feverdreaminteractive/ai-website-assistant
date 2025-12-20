@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Popup</title>
+</head>
+<body style="width:250px;padding:10px;">
+  <h3>Test Popup</h3>
+  <div id="status">Loading...</div>
+
+  <script>
+    // Immediately test if JavaScript is working
+    document.getElementById('status').innerText = 'JavaScript works!';
+
+    // Test Chrome APIs
+    setTimeout(function() {
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        document.getElementById('status').innerText = 'Chrome APIs available!';
+
+        // Test background connection
+        chrome.runtime.sendMessage({action: 'ping'}, function(response) {
+          if (chrome.runtime.lastError) {
+            document.getElementById('status').innerText = 'Background error: ' + chrome.runtime.lastError.message;
+          } else {
+            document.getElementById('status').innerText = 'Background connected!';
+          }
+        });
+      } else {
+        document.getElementById('status').innerText = 'Chrome APIs missing!';
+      }
+    }, 100);
+  </script>
+</body>
+</html>

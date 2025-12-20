@@ -1,0 +1,719 @@
+/* Sales Intel AI - Chat Interface */
+
+/* Reset and Base */
+#sales-intel-trigger,
+#sales-intel-devtools {
+  all: unset;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Slack-Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  box-sizing: border-box;
+}
+
+/* Trigger Button - Chat Style */
+#sales-intel-trigger {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  background: #611f69;
+  border: 2px solid #611f69;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(97, 31, 105, 0.3);
+  z-index: 999999;
+  transition: all 0.3s ease;
+  color: #ffffff;
+}
+
+#sales-intel-trigger:hover {
+  background: #722d7a;
+  border-color: #722d7a;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 32px rgba(97, 31, 105, 0.4);
+}
+
+#sales-intel-trigger.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+}
+
+.devtools-icon svg {
+  stroke: currentColor;
+}
+
+.devtools-tooltip {
+  position: absolute;
+  bottom: 65px;
+  right: 0;
+  background: #1a1d29;
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+#sales-intel-trigger:hover .devtools-tooltip {
+  opacity: 1;
+  visibility: visible;
+  bottom: 70px;
+}
+
+/* Chat Window */
+#sales-intel-devtools {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 420px;
+  height: 650px;
+  background: #ffffff;
+  border: 1px solid #e1e5e9;
+  border-radius: 16px;
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.2);
+  z-index: 999998;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(30px) scale(0.9);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#sales-intel-devtools.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+/* Chat Header */
+.devtools-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e1e5e9;
+  flex-shrink: 0;
+  border-radius: 16px 16px 0 0;
+}
+
+.devtools-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.devtools-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1a1d29;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.devtools-logo svg {
+  stroke: #6b7280;
+}
+
+.company-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 1px solid #e1e5e9;
+}
+
+.company-domain {
+  font-size: 11px;
+  color: #687278;
+  font-weight: 500;
+}
+
+.company-name {
+  font-size: 13px;
+  color: #1a1d29;
+  font-weight: 600;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-provider-select select {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #374151;
+  cursor: pointer;
+  outline: none;
+}
+
+.ai-provider-select select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.devtools-close {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: #6b7280;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.devtools-close:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+/* Chat Tabs - Hidden */
+.devtools-tabs {
+  display: none;
+}
+
+.devtools-tab {
+  display: none;
+}
+
+/* Chat Content */
+.devtools-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.devtools-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Chat Messages */
+.console-messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Slack-Lato', 'Helvetica Neue', sans-serif;
+}
+
+.console-welcome {
+  padding: 0 0 20px 0;
+  border-bottom: none;
+  margin-bottom: 20px;
+}
+
+.console-line {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.console-line:hover {
+  background: transparent;
+}
+
+.log-level {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-right: 12px;
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.log-level.info { background: #1264a3; }
+.log-level.success { background: #007a5a; }
+.log-level.error { background: #e01e5a; }
+.log-level.warning { background: #ecb22e; }
+.log-level.command { background: #611f69; }
+.log-level.response { background: #007a5a; }
+.log-level.processing { background: #868686; animation: pulse 2s infinite; }
+
+.log-message {
+  flex: 1;
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 12px 16px;
+  color: #1a1d29;
+  margin-right: 12px;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.log-time {
+  color: #687278;
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  align-self: flex-end;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.welcome-line {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+  gap: 12px;
+}
+
+.welcome-line .log-level {
+  margin-right: 0;
+}
+
+/* Welcome Message */
+.welcome-message-card {
+  background: linear-gradient(135deg, #611f69 0%, #1264a3 100%);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 0 0 24px 0;
+  color: white;
+  box-shadow: 0 4px 16px rgba(97, 31, 105, 0.2);
+}
+
+.welcome-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.welcome-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.welcome-text h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.welcome-text p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+  line-height: 1.5;
+}
+
+/* Chat Input Area */
+.console-input-area {
+  border-top: 1px solid #e1e5e9;
+  background: #ffffff;
+  flex-shrink: 0;
+  border-radius: 0 0 16px 16px;
+}
+
+.quick-commands {
+  padding: 16px 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e1e5e9;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quick-cmd {
+  background: #ffffff;
+  border: 1px solid #e1e5e9;
+  border-radius: 20px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.quick-cmd:hover {
+  background: #611f69;
+  border-color: #611f69;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(97, 31, 105, 0.3);
+}
+
+.cmd-icon {
+  font-size: 16px;
+}
+
+.cmd-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a1d29;
+}
+
+.quick-cmd:hover .cmd-text {
+  color: white;
+}
+
+.console-input {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: #ffffff;
+  gap: 12px;
+  border-radius: 0 0 16px 16px;
+}
+
+.console-input input {
+  flex: 1;
+  border: 1px solid #e1e5e9;
+  border-radius: 20px;
+  padding: 16px 20px;
+  font-size: 15px;
+  color: #1a1d29;
+  background: #f8f9fa;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Slack-Lato', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.console-input input:focus {
+  outline: none;
+  border-color: #611f69;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(97, 31, 105, 0.1);
+}
+
+.console-input input::placeholder {
+  color: #687278;
+}
+
+.console-submit {
+  background: #611f69;
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  color: white;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(97, 31, 105, 0.2);
+}
+
+.console-submit:hover {
+  background: #722d7a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(97, 31, 105, 0.4);
+}
+
+/* Elements/Intel Panel */
+.elements-tree {
+  padding: 12px 0;
+  overflow-y: auto;
+  background: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+.element-node {
+  margin-bottom: 4px;
+}
+
+.element-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px 6px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.element-header:hover {
+  background: #f9fafb;
+}
+
+.element-toggle {
+  width: 12px;
+  text-align: center;
+  margin-right: 4px;
+  color: #6b7280;
+  user-select: none;
+}
+
+.element-tag {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.element-attribute {
+  color: #059669;
+  margin-left: 4px;
+}
+
+.element-children {
+  margin-left: 16px;
+  border-left: 1px solid #f1f5f9;
+}
+
+.element-property {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 4px 20px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.property-name {
+  color: #7c3aed;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.property-value {
+  color: #111827;
+  word-break: break-all;
+  font-weight: 400;
+}
+
+/* Network/Outbound Panel */
+.network-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.network-header {
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.network-header h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.network-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.filter-btn {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.network-requests {
+  flex: 1;
+  overflow-y: auto;
+  background: #ffffff;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+}
+
+.network-request {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.network-request:hover {
+  background: #f9fafb;
+}
+
+.request-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  font-size: 11px;
+  gap: 8px;
+}
+
+.request-method {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.request-method.email { background: #3b82f6; }
+.request-method.linkedin { background: #0077b5; }
+.request-method.call { background: #10b981; }
+.request-method.general { background: #6b7280; }
+
+.request-url {
+  flex: 1;
+  color: #374151;
+  font-weight: 500;
+}
+
+.request-time {
+  color: #9ca3af;
+  font-size: 10px;
+}
+
+.copy-content {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 9px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-content:hover {
+  background: #e2e8f0;
+  color: #374151;
+}
+
+.request-body {
+  padding: 8px 16px 12px 16px;
+  font-size: 11px;
+  color: #1f2937;
+  line-height: 1.4;
+  background: #f9fafb;
+  border-top: 1px solid #f1f5f9;
+  white-space: pre-wrap;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  #sales-intel-devtools {
+    bottom: 10px;
+    right: 10px;
+    width: calc(100vw - 20px);
+    height: 70vh;
+    max-width: 400px;
+  }
+
+  .company-badge {
+    display: none;
+  }
+
+  .quick-commands {
+    padding: 12px 16px;
+  }
+
+  .quick-cmd {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}
+
+/* Chat Scrollbars */
+.console-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.console-messages::-webkit-scrollbar-track {
+  background: #f8f9fa;
+}
+
+.console-messages::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.console-messages::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Chat Reset */
+#sales-intel-devtools * {
+  box-sizing: border-box;
+}
+
+#sales-intel-devtools *:not(input):not(button):not(select) {
+  user-select: text;
+}
+
+#sales-intel-devtools button,
+#sales-intel-devtools input,
+#sales-intel-devtools select {
+  font-family: inherit;
+}
+
+/* User message styling */
+.console-line.user .log-message {
+  background: #611f69;
+  color: white;
+  margin-left: 48px;
+  margin-right: 0;
+}
+
+.console-line.user .log-level {
+  background: #1264a3;
+}
+
+/* Bot message styling */
+.console-line.bot .log-message {
+  background: #f8f9fa;
+  color: #1a1d29;
+}
+
+.console-line.bot .log-level {
+  background: #007a5a;
+}

@@ -1,0 +1,25 @@
+{
+  "name": "sales-intel-ai-extension",
+  "version": "1.0.0",
+  "description": "AI-powered prospect research and outbound content generation for SDRs and BDRs",
+  "main": "background.js",
+  "scripts": {
+    "dev": "node dev-setup.js",
+    "test": "echo 'Visit chrome://extensions/ and load the extension folder'",
+    "build": "echo 'Extension ready for production - use manifest.json'",
+    "start": "npm run dev"
+  },
+  "keywords": [
+    "chrome-extension",
+    "sales-intelligence",
+    "ai",
+    "prospect-research",
+    "sales-automation"
+  ],
+  "author": "Sales Intel AI",
+  "license": "MIT",
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Website Assistant</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="popup-header">
+      <h1>🤖 AI Website Assistant</h1>
+      <p>Chat with any website using AI</p>
+    </div>
+
+    <div class="popup-content">
+      <div class="section">
+        <h3>Authentication</h3>
+
+        <!-- Authentication method selector -->
+        <div class="auth-method-selector">
+          <label>Choose authentication method:</label>
+          <div class="radio-group">
+            <input type="radio" id="auth-oauth" name="auth-method" value="oauth" checked>
+            <label for="auth-oauth">🔐 OAuth Login (Recommended)</label>
+
+            <input type="radio" id="auth-apikey" name="auth-method" value="api_key">
+            <label for="auth-apikey">🔑 API Key</label>
+          </div>
+        </div>
+
+        <!-- OAuth section -->
+        <div class="auth-section" id="oauth-section">
+          <div class="oauth-info">
+            <p>Sign in securely with your Claude account. No need to copy API keys!</p>
+          </div>
+          <div class="oauth-buttons">
+            <button id="oauth-login" class="oauth-btn">
+              <span class="oauth-icon">🔐</span>
+              Sign in with Claude
+            </button>
+            <div class="oauth-status" id="oauth-status"></div>
+          </div>
+        </div>
+
+        <!-- API Key section -->
+        <div class="auth-section hidden" id="apikey-section">
+          <div class="input-group">
+            <label for="api-key">Claude API Key:</label>
+            <input type="password" id="api-key" placeholder="Enter your Claude API key">
+            <button id="save-key">Save</button>
+          </div>
+        </div>
+
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="section">
+        <h3>How to Use</h3>
+        <ol>
+          <li>Sign in with OAuth or add your API key above</li>
+          <li>Visit any website</li>
+          <li>Click the floating 🤖 button or right-click → "Analyze with Sales Intel AI"</li>
+          <li>Research prospects and generate sales content</li>
+        </ol>
+      </div>
+
+      <div class="section">
+        <h3>Example Questions</h3>
+        <ul class="examples">
+          <li>"Research this company's pain points"</li>
+          <li>"Draft a cold email for this prospect"</li>
+          <li>"Find contact information"</li>
+          <li>"What's their business model?"</li>
+          <li>"Generate LinkedIn talking points"</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Get API Key (Optional)</h3>
+        <p>If you prefer to use an API key, get it from:</p>
+        <a href="https://console.anthropic.com/" target="_blank" class="link">
+          console.anthropic.com
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

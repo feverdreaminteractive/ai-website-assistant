@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Debug Popup</title>
+  <style>
+    body { width: 300px; padding: 20px; font-family: Arial; }
+    button { padding: 10px; margin: 5px 0; width: 100%; }
+    input { padding: 8px; width: 100%; margin: 5px 0; }
+    #log { background: #f0f0f0; padding: 10px; margin: 10px 0; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h3>🤖 Debug Sales Intel AI</h3>
+
+  <input type="password" id="api-key" placeholder="Paste API key here">
+  <button onclick="saveKey()">Save API Key</button>
+  <button onclick="testKey()">Test Current Key</button>
+
+  <div id="log">Ready...</div>
+
+  <script src="popup-debug.js"></script>
+</body>
+</html>
