@@ -205,11 +205,14 @@ class AIService {
   }
 
   async generateSalesResponse(userMessage, prospectData) {
+    console.log('generateSalesResponse called with:', { userMessage, hasApiKey: !!this.apiKey });
+
     if (!this.apiKey && !this.accessToken) {
       throw new Error('Claude API key not configured. Please set it in the extension popup.');
     }
 
     const systemPrompt = this.buildSalesSystemPrompt(prospectData);
+    console.log('System prompt built, making API call...');
 
     try {
       const response = await fetch(this.baseUrl, {
@@ -217,7 +220,8 @@ class AIService {
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': this.apiKey,
-          'anthropic-version': '2023-06-01'
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
         },
         body: JSON.stringify({
           model: this.model,
@@ -235,10 +239,12 @@ class AIService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error('Claude API error details:', { status: response.status, errorData });
         throw new Error(`Claude API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
       }
 
       const data = await response.json();
+      console.log('Claude API success, response length:', data.content[0]?.text?.length);
       return data.content[0]?.text || "I'm sorry, I couldn't generate a response.";
     } catch (error) {
       console.error('AI API call failed:', error);
@@ -278,27 +284,27 @@ class AIService {
       }
     }
 
-    return `You are an experienced business advisor with deep expertise in analyzing companies. I've scraped ${companyData.name}'s website and extracted comprehensive intelligence. Use this rich data to provide insightful business analysis.
+    return `You are a friendly, conversational sales development expert helping with outbound prospecting. I've analyzed ${companyData.name}'s website and gathered key intelligence. Chat naturally with the user about sales strategy, outbound messaging, and business insights for this prospect.
 
-COMPANY: ${companyData.name} (${domain})
+PROSPECT: ${companyData.name} (${domain})
 INDUSTRY: ${companyData.industryHints.join(', ') || 'Technology'}
 DESCRIPTION: ${companyData.description}
 
-WEBSITE CONTENT ANALYSIS:${contentSummary}
+WEBSITE INSIGHTS:${contentSummary}
 
-BUSINESS SIGNALS:
+KEY BUSINESS INTEL:
 - Business Model: ${businessIntel.businessModels.join(', ') || 'Unknown'}
-- Pain Points: ${businessIntel.painPoints.join(', ') || 'None detected'}
-- Growth Indicators: ${businessIntel.growthIndicators.join(', ') || 'None detected'}
+- Potential Pain Points: ${businessIntel.painPoints.join(', ') || 'None detected'}
+- Growth Signals: ${businessIntel.growthIndicators.join(', ') || 'None detected'}
 - Tech Stack: ${Object.entries(techStack).map(([cat, tech]) => `${cat}: ${tech.join(', ')}`).join('; ') || 'Unknown'}
 
-CONTACT INTELLIGENCE:
+CONTACT OPTIONS:
 - Emails: ${contactIntel.emails.length ? contactIntel.emails.join(', ') : 'None found'}
 - Phones: ${contactIntel.phoneNumbers.length ? contactIntel.phoneNumbers.join(', ') : 'None found'}
-- Contact Form: ${contactIntel.hasContactForm ? 'Available' : 'Not found'}
-- Social: ${Object.keys(contactIntel.socialLinks).join(', ') || 'None found'}
+- Contact Form: ${contactIntel.hasContactForm ? 'Yes' : 'No'}
+- Social: ${Object.keys(contactIntel.socialLinks).join(', ') || 'None'}
 
-Analyze this company like an experienced business consultant. Use the actual website content to provide specific, actionable insights. Reference real headlines, features, and language from their site. Identify opportunities, challenges, and strategic recommendations based on what you observe.`;
+Be conversational and helpful! Answer any questions about this prospect, help with outreach strategy, draft emails, find angles, suggest talking points, or discuss whatever the user needs for their sales process. Reference specific details from the website when relevant.`;
   }
 }
 

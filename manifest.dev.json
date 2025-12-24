@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sales Intel AI (DEV)",
-  "version": "1.0.0.dev.1766212660034",
+  "version": "1.0.0.dev.1766269698908",
   "description": "AI-powered prospect research and outbound content generation for SDRs and BDRs",
   "permissions": [
     "activeTab",

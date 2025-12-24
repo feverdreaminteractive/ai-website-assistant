@@ -433,113 +433,104 @@ class SalesIntelAI {
       <div class="devtools-tooltip">Sales Intel DevTools</div>
     `;
 
-    // Create the DevTools panel
+    // Smart positioning to avoid conflicts with other chat widgets
+    this.adjustPositionForConflicts();
+
+    // Inject Flowbite CSS if not already present
+    if (!document.querySelector('#flowbite-css')) {
+      const flowbiteCSS = document.createElement('link');
+      flowbiteCSS.id = 'flowbite-css';
+      flowbiteCSS.rel = 'stylesheet';
+      flowbiteCSS.href = 'https://cdn.jsdelivr.net/npm/flowbite@2.2.1/dist/flowbite.min.css';
+      document.head.appendChild(flowbiteCSS);
+    }
+
+    // Create the chat panel with Flowbite styling
     this.devtoolsPanel = document.createElement('div');
     this.devtoolsPanel.id = 'sales-intel-devtools';
     this.devtoolsPanel.innerHTML = `
-      <div class="devtools-header">
-        <div class="devtools-toolbar">
-          <div class="toolbar-left">
-            <div class="devtools-logo">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="8" y1="12" x2="16" y2="12"/>
-                <line x1="12" y1="8" x2="12" y2="16"/>
-              </svg>
-              <span>Sales Intel</span>
-            </div>
-            <div class="company-badge">
-              <span class="company-domain">${this.prospectData.domain}</span>
-              <span class="company-name">${this.prospectData.companyData.name}</span>
-            </div>
+      <!-- Flowbite Chat Header - Light Mode -->
+      <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-white rounded-t-2xl">
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
           </div>
-          <div class="toolbar-right">
-            <div class="ai-provider-select">
-              <select id="ai-provider-dropdown" class="provider-dropdown">
-                <option value="claude" selected>🤖 Claude</option>
-                <option value="openai">💬 ChatGPT</option>
-                <option value="gemini">✨ Gemini</option>
-                <option value="perplexity">🔍 Perplexity</option>
-              </select>
-            </div>
-            <button class="devtools-close" title="Close DevTools">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
+          <div>
+            <h3 class="font-semibold text-gray-800">Sales Intel AI</h3>
+            <p class="text-sm text-gray-500">${this.prospectData.companyData.name} • ${this.prospectData.domain}</p>
           </div>
         </div>
-
-        <div class="devtools-tabs">
-          <button class="devtools-tab active" data-tab="console">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+        <div class="flex items-center space-x-2">
+          <select id="ai-provider-dropdown" class="text-sm bg-gray-50 border border-gray-300 text-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 p-1.5">
+            <option value="claude" selected>🤖 Claude</option>
+            <option value="openai">💬 ChatGPT</option>
+            <option value="gemini">✨ Gemini</option>
+            <option value="perplexity">🔍 Perplexity</option>
+          </select>
+          <button class="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors devtools-close" title="Close Chat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
-            AI Assistant
-          </button>
-          <button class="devtools-tab" data-tab="elements">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-            </svg>
-            Company Profile
-          </button>
-          <button class="devtools-tab" data-tab="network">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-              <polyline points="22,6 12,13 2,6"/>
-            </svg>
-            Generated Content
           </button>
         </div>
       </div>
 
-      <div class="devtools-content">
-        <!-- Console Tab -->
-        <div class="devtools-panel active" data-panel="console">
-          <div class="console-messages" id="console-messages">
+      <!-- Flowbite Chat Content -->
+      <div class="flex flex-col h-full bg-white">
+          <!-- Flowbite Chat Messages Area -->
+          <div class="flex-1 p-4 overflow-y-auto min-h-0" id="console-messages">
+            <!-- Welcome Message with Flowbite light styling -->
             <div class="console-welcome">
-              <div class="welcome-message-card">
-                <div class="welcome-header">
-                  <span class="welcome-icon">🎯</span>
-                  <div class="welcome-text">
-                    <h3>Welcome to Sales Intel AI</h3>
-                    <p>I've analyzed <strong>${this.prospectData.companyData.name}</strong> and extracted key sales insights. How can I help you today?</p>
-                  </div>
+              <div class="flex items-start space-x-3 p-4 mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+                <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full text-white">
+                  🎯
+                </div>
+                <div class="flex-1">
+                  <h3 class="text-lg font-semibold text-gray-800 mb-2">Welcome to Sales Intel AI</h3>
+                  <p class="text-gray-600">I've analyzed <strong class="text-blue-600">${this.prospectData.companyData.name}</strong> and extracted key sales insights. How can I help you today?</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="console-input-area">
-            <div class="quick-commands">
-              <button class="quick-cmd" data-cmd="research">
-                <span class="cmd-icon">🔍</span>
-                <span class="cmd-text">Research Company</span>
+          <!-- Flowbite Input Area -->
+          <div class="border-t border-gray-200 bg-white p-4 rounded-b-2xl flex-shrink-0 sticky bottom-0 z-10">
+            <!-- Quick Action Buttons -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 hover:text-gray-900 focus:z-10 focus:ring-2 focus:ring-blue-500 focus:text-blue-700 transition-colors quick-cmd" data-cmd="research">
+                <span class="mr-2">🔍</span>
+                Research Company
               </button>
-              <button class="quick-cmd" data-cmd="pain-points">
-                <span class="cmd-icon">💡</span>
-                <span class="cmd-text">Find Pain Points</span>
+              <button class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 hover:text-gray-900 focus:z-10 focus:ring-2 focus:ring-blue-500 focus:text-blue-700 transition-colors quick-cmd" data-cmd="pain-points">
+                <span class="mr-2">💡</span>
+                Find Pain Points
               </button>
-              <button class="quick-cmd" data-cmd="draft-email">
-                <span class="cmd-icon">✉️</span>
-                <span class="cmd-text">Draft Email</span>
+              <button class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 hover:text-gray-900 focus:z-10 focus:ring-2 focus:ring-blue-500 focus:text-blue-700 transition-colors quick-cmd" data-cmd="draft-email">
+                <span class="mr-2">✉️</span>
+                Draft Email
               </button>
-              <button class="quick-cmd" data-cmd="contacts">
-                <span class="cmd-icon">👥</span>
-                <span class="cmd-text">Find Contacts</span>
+              <button class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 hover:text-gray-900 focus:z-10 focus:ring-2 focus:ring-blue-500 focus:text-blue-700 transition-colors quick-cmd" data-cmd="contacts">
+                <span class="mr-2">👥</span>
+                Find Contacts
               </button>
             </div>
-            <div class="console-input">
-              <input type="text" id="console-input" placeholder="Ask me anything about this company..." />
-              <button id="console-submit" class="console-submit">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="m22 2-7 20-4-9-9-4z"/>
-                  <path d="M22 2 11 13"/>
+
+            <!-- Chat Input -->
+            <div class="flex items-center space-x-3">
+              <input
+                type="text"
+                id="console-input"
+                placeholder="Ask me anything about this company..."
+                class="flex-1 p-3 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              />
+              <button
+                id="console-submit"
+                class="inline-flex items-center justify-center w-10 h-10 text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors console-submit">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                 </svg>
-                <span>Send</span>
               </button>
             </div>
           </div>
@@ -979,23 +970,90 @@ class SalesIntelAI {
     }
   }
 
+  adjustPositionForConflicts() {
+    // Common chat widget selectors to detect conflicts
+    const commonChatSelectors = [
+      '[id*="intercom"]', '[class*="intercom"]',
+      '[id*="zendesk"]', '[class*="zendesk"]',
+      '[id*="drift"]', '[class*="drift"]',
+      '[id*="crisp"]', '[class*="crisp"]',
+      '[id*="tawk"]', '[class*="tawk"]',
+      '[id*="freshchat"]', '[class*="freshchat"]',
+      '[id*="helpscout"]', '[class*="helpscout"]',
+      '[id*="chat"]', '[class*="chat-widget"]',
+      '[class*="messenger"]', '[class*="support"]'
+    ];
+
+    const chatWidgets = [];
+    commonChatSelectors.forEach(selector => {
+      try {
+        const elements = document.querySelectorAll(selector);
+        elements.forEach(el => {
+          const style = window.getComputedStyle(el);
+          if (style.position === 'fixed' &&
+              (style.bottom !== 'auto' || style.right !== 'auto') &&
+              style.display !== 'none' &&
+              style.visibility !== 'hidden') {
+            chatWidgets.push(el);
+          }
+        });
+      } catch (e) {
+        // Ignore selector errors
+      }
+    });
+
+    if (chatWidgets.length > 0) {
+      console.log('Sales Intel AI: Detected chat widgets, adjusting position...', chatWidgets);
+
+      // Try different positions to avoid conflicts
+      const positions = [
+        { bottom: '20px', right: '90px' },   // Move left
+        { bottom: '90px', right: '20px' },   // Move up
+        { bottom: '20px', left: '20px' },    // Move to left side
+        { bottom: '90px', right: '90px' }    // Move up and left
+      ];
+
+      for (const pos of positions) {
+        let hasConflict = false;
+
+        for (const widget of chatWidgets) {
+          const rect = widget.getBoundingClientRect();
+          const testArea = {
+            left: pos.left ? parseInt(pos.left) : window.innerWidth - parseInt(pos.right) - 56,
+            top: window.innerHeight - parseInt(pos.bottom) - 56,
+            right: pos.left ? parseInt(pos.left) + 56 : window.innerWidth - parseInt(pos.right),
+            bottom: window.innerHeight - parseInt(pos.bottom)
+          };
+
+          if (!(testArea.right < rect.left ||
+                testArea.left > rect.right ||
+                testArea.bottom < rect.top ||
+                testArea.top > rect.bottom)) {
+            hasConflict = true;
+            break;
+          }
+        }
+
+        if (!hasConflict) {
+          // Apply the non-conflicting position
+          Object.entries(pos).forEach(([key, value]) => {
+            this.triggerButton.style.setProperty(key, value, 'important');
+            if (this.devtoolsPanel) {
+              this.devtoolsPanel.style.setProperty(key, value, 'important');
+            }
+          });
+          console.log('Sales Intel AI: Positioned to avoid conflicts:', pos);
+          break;
+        }
+      }
+    }
+  }
+
   addConsoleLog(type, message) {
     const console = this.devtoolsPanel.querySelector('#console-messages');
     const logElement = document.createElement('div');
-    logElement.className = `console-line ${type}`;
 
     const timestamp = new Date().toLocaleTimeString();
-
-    let icon = '';
-    switch(type) {
-      case 'info': icon = 'ℹ'; break;
-      case 'success': icon = '✓'; break;
-      case 'error': icon = '✗'; break;
-      case 'warning': icon = '⚠'; break;
-      case 'command': icon = '>'; break;
-      case 'response': icon = '←'; break;
-      case 'processing': icon = '⟳'; break;
-    }
 
     // Convert markdown to HTML for response messages
     let formattedMessage = message;
@@ -1003,14 +1061,76 @@ class SalesIntelAI {
       formattedMessage = this.convertMarkdownToHtml(message);
     }
 
-    logElement.innerHTML = `
-      <span class="log-level ${type}">${icon}</span>
-      <span class="log-message">${formattedMessage}</span>
-      <span class="log-time">${timestamp}</span>
-    `;
+    // Create Flowbite-style chat bubbles
+    if (type === 'command') {
+      // User message - right aligned
+      logElement.className = 'flex justify-end mb-4 animate-slide-in';
+      logElement.innerHTML = `
+        <div class="flex items-start space-x-2 max-w-xs lg:max-w-md">
+          <div class="px-4 py-2 bg-blue-600 text-white rounded-lg rounded-br-none shadow-lg">
+            <p class="text-sm">${message.replace('> ', '')}</p>
+          </div>
+          <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+            U
+          </div>
+        </div>
+      `;
+    } else if (type === 'response') {
+      // AI response - left aligned
+      logElement.className = 'flex justify-start mb-4 animate-slide-in';
+      logElement.innerHTML = `
+        <div class="flex items-start space-x-2 max-w-xs lg:max-w-md">
+          <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+            AI
+          </div>
+          <div class="px-4 py-2 bg-gray-50 text-gray-700 rounded-lg rounded-bl-none shadow-sm border border-gray-200">
+            <div class="text-sm">${formattedMessage}</div>
+            <p class="text-xs text-gray-400 mt-1">${timestamp}</p>
+          </div>
+        </div>
+      `;
+    } else if (type === 'processing') {
+      // Processing indicator
+      logElement.className = 'flex justify-start mb-4 animate-pulse';
+      logElement.innerHTML = `
+        <div class="flex items-start space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+            AI
+          </div>
+          <div class="px-4 py-2 bg-gray-50 text-gray-600 rounded-lg rounded-bl-none shadow-sm border border-gray-200">
+            <div class="flex items-center space-x-2">
+              <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+              <span class="text-sm">${message}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      // Other message types (info, error, etc.)
+      const colors = {
+        info: 'bg-blue-100 text-blue-800 border-blue-200',
+        success: 'bg-green-100 text-green-800 border-green-200',
+        error: 'bg-red-100 text-red-800 border-red-200',
+        warning: 'bg-yellow-100 text-yellow-800 border-yellow-200'
+      };
 
-    console.appendChild(logElement);
-    console.scrollTop = console.scrollHeight;
+      logElement.className = 'mb-4';
+      logElement.innerHTML = `
+        <div class="px-4 py-2 rounded-lg border ${colors[type] || colors.info} text-sm">
+          ${formattedMessage}
+        </div>
+      `;
+    }
+
+    // Insert new messages at the top (after welcome message)
+    const welcomeMessage = console.querySelector('.console-welcome');
+    if (welcomeMessage) {
+      // Insert after the welcome message
+      welcomeMessage.insertAdjacentElement('afterend', logElement);
+    } else {
+      // If no welcome message, insert at the beginning
+      console.insertBefore(logElement, console.firstChild);
+    }
   }
 
   convertMarkdownToHtml(markdown) {

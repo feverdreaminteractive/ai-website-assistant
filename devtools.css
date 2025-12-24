@@ -10,29 +10,29 @@
 
 /* Trigger Button - Chat Style */
 #sales-intel-trigger {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 56px;
-  height: 56px;
-  background: #611f69;
-  border: 2px solid #611f69;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(97, 31, 105, 0.3);
-  z-index: 999999;
-  transition: all 0.3s ease;
-  color: #ffffff;
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  width: 56px !important;
+  height: 56px !important;
+  background: #611f69 !important;
+  border: 2px solid #611f69 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 24px rgba(97, 31, 105, 0.3) !important;
+  z-index: 2147483647 !important;
+  transition: all 0.3s ease !important;
+  color: #ffffff !important;
 }
 
 #sales-intel-trigger:hover {
-  background: #722d7a;
-  border-color: #722d7a;
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 12px 32px rgba(97, 31, 105, 0.4);
+  background: #722d7a !important;
+  border-color: #722d7a !important;
+  transform: translateY(-3px) scale(1.05) !important;
+  box-shadow: 0 12px 32px rgba(97, 31, 105, 0.4) !important;
 }
 
 #sales-intel-trigger.hidden {
@@ -67,30 +67,30 @@
   bottom: 70px;
 }
 
-/* Chat Window */
+/* Flowbite Chat Window */
 #sales-intel-devtools {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 420px;
-  height: 650px;
-  background: #ffffff;
-  border: 1px solid #e1e5e9;
-  border-radius: 16px;
-  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.2);
-  z-index: 999998;
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(30px) scale(0.9);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  width: 440px !important;
+  height: 680px !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+  z-index: 2147483646 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(30px) scale(0.9) !important;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
 #sales-intel-devtools.active {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) scale(1) !important;
 }
 
 /* Chat Header */
@@ -203,22 +203,37 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  height: 100%;
+  max-height: 680px;
 }
 
 .devtools-panel {
-  display: flex;
+  display: none;
   flex: 1;
   flex-direction: column;
   overflow: hidden;
 }
 
-/* Chat Messages */
+.devtools-panel.active {
+  display: flex;
+}
+
+/* Chat panel (console) should always be active */
+.devtools-panel[data-panel="console"] {
+  display: flex;
+}
+
+/* Chat Messages with fixed height */
 .console-messages {
   flex: 1;
   padding: 20px;
   overflow-y: auto;
   background: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Slack-Lato', 'Helvetica Neue', sans-serif;
+  display: flex;
+  flex-direction: column-reverse; /* Newest messages at top */
+  min-height: 0; /* Allows flex shrinking */
+  max-height: calc(100vh - 280px); /* Ensures input field stays visible */
 }
 
 .console-welcome {
@@ -234,6 +249,46 @@
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
+  animation: slideInFromTop 0.3s ease-out;
+}
+
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Flowbite-style animations */
+.animate-slide-in {
+  animation: slideInFromTop 0.3s ease-out;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
 .console-line:hover {
@@ -334,11 +389,11 @@
   line-height: 1.5;
 }
 
-/* Chat Input Area */
+/* Chat Input Area - Fixed at bottom */
 .console-input-area {
   border-top: 1px solid #e1e5e9;
   background: #ffffff;
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
   border-radius: 0 0 16px 16px;
 }
 
@@ -430,7 +485,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(97, 31, 105, 0.2);
 }
@@ -441,12 +495,9 @@
   box-shadow: 0 4px 16px rgba(97, 31, 105, 0.4);
 }
 
-/* Elements/Intel Panel */
+/* Elements/Intel Panel - Hidden in Chat Mode */
 .elements-tree {
-  padding: 12px 0;
-  overflow-y: auto;
-  background: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  display: none;
 }
 
 .element-node {
@@ -509,12 +560,9 @@
   font-weight: 400;
 }
 
-/* Network/Outbound Panel */
+/* Network/Outbound Panel - Hidden in Chat Mode */
 .network-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  display: none;
 }
 
 .network-header {
