@@ -5,7 +5,7 @@ console.log('AI Website Assistant: Background script loaded');
 
 class AIService {
   constructor() {
-    this.apiKey = 'REDACTED_API_KEY';
+    this.apiKey = null; // API key should be set via extension options or config
     this.accessToken = null;
     this.baseUrl = 'https://api.anthropic.com/v1/messages';
     this.model = 'claude-3-haiku-20240307';
